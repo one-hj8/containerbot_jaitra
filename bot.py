@@ -13,7 +13,6 @@ from telegram.ext import (
 from playwright.async_api import async_playwright
 
 TOKEN = "8176066323:AAHVLT-EYGXwl7PVc0SGZH5igF9ZB2jOeQw" 
- 
 
 # ---------- TRACK CONTAINER ---------- #
 
@@ -69,6 +68,9 @@ async def run_bot():
 
     await app.initialize()
     await app.start()
+
+    await app.bot.delete_webhook(drop_pending_updates=True)
+
     await app.updater.start_polling()
 
     while True:
