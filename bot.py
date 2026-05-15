@@ -32,7 +32,7 @@ async def track_container(container):
             url = f"https://www.msc.com/en/track-a-shipment?search={container}"
 
         # CMA CGM
-        elif prefix == "CMAU":
+        elif prefix == "CGMU":
 
             url = f"https://www.cma-cgm.com/ebusiness/tracking/search?SearchBy=Container&Reference={container}"
 
