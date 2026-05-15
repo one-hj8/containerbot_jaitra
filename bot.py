@@ -27,9 +27,9 @@ async def track_container(container):
         "MEDU": "msc",
 
         # CMA CGM
-        "CMAU": "cma",
-        "CMDU": "cma",
-
+    "CMAU": "cma",
+    "CMDU": "cma",
+    "CGMU": "cma",
         # MAERSK
         "MAEU": "maersk",
         "MRKU": "maersk",
