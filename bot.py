@@ -18,17 +18,38 @@ TOKEN = "8176066323:AAHVLT-EYGXwl7PVc0SGZH5igF9ZB2jOeQw"
 
 async def track_container(container):
 
+    prefix = container[:4].upper()
+
     async with async_playwright() as p:
 
         browser = await p.chromium.launch(headless=True)
 
         page = await browser.new_page()
 
-        url = f"https://www.searates.com/container/tracking/?container={container}"
+        # MSC
+        if prefix == "MSCU":
+
+            url = f"https://www.msc.com/en/track-a-shipment?search={container}"
+
+        # CMA CGM
+        elif prefix == "CMAU":
+
+            url = f"https://www.cma-cgm.com/ebusiness/tracking/search?SearchBy=Container&Reference={container}"
+
+        # Maersk
+        elif prefix == "MAEU":
+
+            url = f"https://www.maersk.com/tracking/{container}"
+
+        else:
+
+            await browser.close()
+
+            return "Shipping line not supported yet."
 
         await page.goto(url, timeout=60000)
 
-        await page.wait_for_timeout(5000)
+        await page.wait_for_timeout(7000)
 
         text = await page.locator("body").inner_text()
 
