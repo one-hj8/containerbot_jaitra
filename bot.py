@@ -20,6 +20,27 @@ async def track_container(container):
 
     prefix = container[:4].upper()
 
+    shipping_lines = {
+
+        # MSC
+        "MSCU": "msc",
+        "MEDU": "msc",
+
+        # CMA CGM
+        "CMAU": "cma",
+        "CMDU": "cma",
+
+        # MAERSK
+        "MAEU": "maersk",
+        "MRKU": "maersk",
+        "MCPU": "maersk",
+    }
+
+    line = shipping_lines.get(prefix)
+
+    if not line:
+        return f"Container prefix {prefix} not supported yet."
+
     async with async_playwright() as p:
 
         browser = await p.chromium.launch(headless=True)
@@ -27,25 +48,19 @@ async def track_container(container):
         page = await browser.new_page()
 
         # MSC
-        if prefix == "MSCU":
+        if line == "msc":
 
             url = f"https://www.msc.com/en/track-a-shipment?search={container}"
 
         # CMA CGM
-        elif prefix == "CGMU":
+        elif line == "cma":
 
             url = f"https://www.cma-cgm.com/ebusiness/tracking/search?SearchBy=Container&Reference={container}"
 
-        # Maersk
-        elif prefix == "MAEU":
+        # MAERSK
+        elif line == "maersk":
 
             url = f"https://www.maersk.com/tracking/{container}"
-
-        else:
-
-            await browser.close()
-
-            return "Shipping line not supported yet."
 
         await page.goto(url, timeout=60000)
 
@@ -56,8 +71,7 @@ async def track_container(container):
         await browser.close()
 
         return text[:3000]
-
-# ---------- TELEGRAM HANDLER ---------- #
+        # ---------- TELEGRAM HANDLER ---------- #
 
 async def handle(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
