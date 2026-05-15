@@ -10,24 +10,51 @@ from telegram.ext import (
     ContextTypes
 )
 
-TOKEN = "8176066323:AAHVLT-EYGXwl7PVc0SGZH5igF9ZB2jOeQw" 
- 
+from playwright.sync_api import sync_playwright
 
-# ---------- TELEGRAM BOT ---------- #
+TOKEN = "8176066323:AAHVLT-EYGXwl7PVc0SGZH5igF9ZB2jOeQw" 
+
+# ---------- TRACK CONTAINER ---------- #
+
+def track_container(container):
+
+    with sync_playwright() as p:
+
+        browser = p.chromium.launch(headless=True)
+
+        page = browser.new_page()
+
+        url = f"https://www.searates.com/container/tracking/?container={container}"
+
+        page.goto(url, timeout=60000)
+
+        page.wait_for_timeout(5000)
+
+        text = page.locator("body").inner_text()
+
+        browser.close()
+
+        return text[:3000]
+
+# ---------- TELEGRAM HANDLER ---------- #
 
 async def handle(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     container = update.message.text.strip().upper()
 
-    reply = f"""
-Container: {container}
+    await update.message.reply_text("Tracking container...")
 
-Status: In Transit
-ETA: 18 May 2026
-Current Port: Singapore
-"""
+    try:
 
-    await update.message.reply_text(reply)
+        result = track_container(container)
+
+        await update.message.reply_text(result)
+
+    except Exception as e:
+
+        await update.message.reply_text(f"Error: {str(e)}")
+
+# ---------- RUN TELEGRAM BOT ---------- #
 
 async def run_bot():
 
@@ -57,7 +84,7 @@ web_app = Flask(__name__)
 def home():
     return "Bot is running!"
 
-# ---------- START BOTH ---------- #
+# ---------- START EVERYTHING ---------- #
 
 Thread(target=start_bot).start()
 
