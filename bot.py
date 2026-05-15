@@ -10,29 +10,30 @@ from telegram.ext import (
     ContextTypes
 )
 
-from playwright.sync_api import sync_playwright
+from playwright.async_api import async_playwright
 
 TOKEN = "8176066323:AAHVLT-EYGXwl7PVc0SGZH5igF9ZB2jOeQw" 
+ 
 
 # ---------- TRACK CONTAINER ---------- #
 
-def track_container(container):
+async def track_container(container):
 
-    with sync_playwright() as p:
+    async with async_playwright() as p:
 
-        browser = p.chromium.launch(headless=True)
+        browser = await p.chromium.launch(headless=True)
 
-        page = browser.new_page()
+        page = await browser.new_page()
 
         url = f"https://www.searates.com/container/tracking/?container={container}"
 
-        page.goto(url, timeout=60000)
+        await page.goto(url, timeout=60000)
 
-        page.wait_for_timeout(5000)
+        await page.wait_for_timeout(5000)
 
-        text = page.locator("body").inner_text()
+        text = await page.locator("body").inner_text()
 
-        browser.close()
+        await browser.close()
 
         return text[:3000]
 
@@ -46,7 +47,7 @@ async def handle(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     try:
 
-        result = track_container(container)
+        result = await track_container(container)
 
         await update.message.reply_text(result)
 
